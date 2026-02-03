@@ -1,0 +1,73 @@
+@model MeterManagement.Core.Entities.Tariff
+@{
+    ViewData["Title"] = "Edit Tariff";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-pencil me-3"></i>Edit Tariff</h1>
+    <p class="text-muted">Modify tariff: @Model.Name</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CreatedAt" />
+                    
+                    <div class="mb-4">
+                        <label asp-for="Name" class="form-label fw-semibold">Tariff Name</label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="RatePerKwh" class="form-label fw-semibold">Rate per kWh (৳)</label>
+                            <input asp-for="RatePerKwh" class="form-control" type="number" step="0.01" min="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TariffClass" class="form-label fw-semibold">Tariff Class</label>
+                            <select asp-for="TariffClass" asp-items="Html.GetEnumSelectList<MeterManagement.Core.Enums.TariffClass>()" class="form-select"></select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="EffectiveFrom" class="form-label">Effective From</label>
+                            <input asp-for="EffectiveFrom" class="form-control" type="date" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EffectiveTo" class="form-label">Effective To</label>
+                            <input asp-for="EffectiveTo" class="form-control" type="date" />
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="LowBalanceThreshold" class="form-label">Low Balance Threshold (kWh)</label>
+                        <input asp-for="LowBalanceThreshold" class="form-control" type="number" step="0.1" />
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsActive" class="form-check-label">Active</label>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg me-2"></i>Save Changes
+                        </button>
+                        <a href="/Tariff" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

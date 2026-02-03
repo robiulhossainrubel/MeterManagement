@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MeterManagement.Core/MeterManagement.Core.csproj" />
+    <Project Path="src/MeterManagement.Crypto/MeterManagement.Crypto.csproj" />
+    <Project Path="src/MeterManagement.Firmware/MeterManagement.Firmware.csproj" />
+    <Project Path="src/MeterManagement.Data/MeterManagement.Data.csproj" />
+    <Project Path="src/MeterManagement.Services/MeterManagement.Services.csproj" />
+    <Project Path="src/MeterManagement.Web/MeterManagement.Web.csproj" />
+  </Folder>
+  <Folder Name="/simulator/">
+    <Project Path="simulator/MeterManagement.Simulator/MeterManagement.Simulator.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,90 @@
+@model IEnumerable<MeterManagement.Core.Entities.Tariff>
+@{
+    ViewData["Title"] = "Tariffs";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-cash-stack me-3"></i>Tariff Management</h1>
+        <p class="text-muted mb-0">Configure electricity rates per kWh</p>
+    </div>
+    <a href="/Tariff/Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>Add Tariff
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Name</th>
+                        <th>Class</th>
+                        <th>Rate/kWh</th>
+                        <th>Effective From</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var tariff in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <strong>@tariff.Name</strong>
+                                    @if (!string.IsNullOrEmpty(tariff.Description))
+                                    {
+                                        <br><small class="text-muted">@tariff.Description</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@tariff.TariffClass</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-success">৳@tariff.RatePerKwh.ToString("N2")</span>
+                                </td>
+                                <td>@tariff.EffectiveFrom.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @if (tariff.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/Tariff/Edit/@tariff.Id" class="btn btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@tariff.Id" method="post" class="d-inline" 
+                                              onsubmit="return confirm('Delete this tariff?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                No tariffs found. <a href="/Tariff/Create">Add a new tariff</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

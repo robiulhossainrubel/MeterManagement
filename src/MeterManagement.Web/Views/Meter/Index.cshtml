@@ -1,0 +1,129 @@
+@model IEnumerable<MeterManagement.Core.Entities.Meter>
+@{
+    ViewData["Title"] = "Meters";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-cpu me-3"></i>Meter Management</h1>
+        <p class="text-muted mb-0">Register and manage prepaid electricity meters</p>
+    </div>
+    <a href="/Meter/Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>Register Meter
+    </a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Meter number, customer name, location..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    @foreach (var status in Enum.GetValues<MeterManagement.Core.Enums.MeterStatus>())
+                    {
+                        <option value="@status" selected="@(ViewBag.Status?.ToString() == status.ToString())">@status</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search me-2"></i>Search
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="/Meter" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-lg me-2"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Meters Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Meter Number</th>
+                        <th>Customer</th>
+                        <th>Balance</th>
+                        <th>Tariff</th>
+                        <th>Status</th>
+                        <th>Last Token</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var meter in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <a href="/Meter/Details/@meter.Id" class="fw-semibold text-decoration-none">
+                                        @meter.MeterNumber
+                                    </a>
+                                </td>
+                                <td>
+                                    <div>@meter.CustomerName</div>
+                                    <small class="text-muted">@meter.CustomerPhone</small>
+                                </td>
+                                <td>
+                                    <span class="@(meter.CurrentBalance < 10 ? "text-danger" : "")">
+                                        @meter.CurrentBalance.ToString("N2") kWh
+                                    </span>
+                                </td>
+                                <td>@(meter.CurrentTariff?.Name ?? "N/A")</td>
+                                <td>
+                                    @{
+                                        var badgeClass = meter.Status switch
+                                        {
+                                            MeterManagement.Core.Enums.MeterStatus.Active => "bg-success",
+                                            MeterManagement.Core.Enums.MeterStatus.Suspended => "bg-warning",
+                                            MeterManagement.Core.Enums.MeterStatus.Tampered => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @badgeClass">@meter.Status</span>
+                                </td>
+                                <td class="text-muted small">
+                                    @(meter.LastTokenDate?.ToString("MMM dd, HH:mm") ?? "-")
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/Token?meterNumber=@meter.MeterNumber" class="btn btn-outline-success" title="Generate Token">
+                                            <i class="bi bi-key"></i>
+                                        </a>
+                                        <a href="/Meter/Edit/@meter.Id" class="btn btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="/Meter/Details/@meter.Id" class="btn btn-outline-secondary" title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                No meters found. <a href="/Meter/Create">Register a new meter</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

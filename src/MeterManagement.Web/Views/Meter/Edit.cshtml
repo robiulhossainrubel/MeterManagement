@@ -1,0 +1,104 @@
+@model MeterManagement.Web.ViewModels.MeterViewModel
+@{
+    ViewData["Title"] = "Edit Meter";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-pencil me-3"></i>Edit Meter</h1>
+    <p class="text-muted">Modify meter: @Model.MeterNumber</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="MeterNumber" />
+                    
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Meter Number: <strong>@Model.MeterNumber</strong> (cannot be changed)
+                    </div>
+                    
+                    <h5 class="mb-4"><i class="bi bi-cpu me-2"></i>Meter Information</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="SerialNumber" class="form-label">Serial Number</label>
+                            <input asp-for="SerialNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                            <select asp-for="Status" asp-items="Html.GetEnumSelectList<MeterManagement.Core.Enums.MeterStatus>()" class="form-select"></select>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h5 class="mb-4"><i class="bi bi-person me-2"></i>Customer Information</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                            <input asp-for="CustomerName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CustomerPhone" class="form-label">Phone Number</label>
+                            <input asp-for="CustomerPhone" class="form-control" />
+                            <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Location" class="form-label">Installation Location</label>
+                        <textarea asp-for="Location" class="form-control" rows="2"></textarea>
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h5 class="mb-4"><i class="bi bi-sliders me-2"></i>Configuration</h5>
+                    
+                    <div class="mb-4">
+                        <label asp-for="TariffId" class="form-label fw-semibold">Tariff Plan</label>
+                        <select asp-for="TariffId" class="form-select" id="tariffSelect">
+                            <option value="@Model.TariffId">Loading tariffs...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-flex gap-3 mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg me-2"></i>Save Changes
+                        </button>
+                        <a href="/Meter/Details/@Model.Id" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card bg-warning bg-opacity-10 border-warning">
+            <div class="card-body">
+                <h6><i class="bi bi-exclamation-triangle me-2"></i>Important Note</h6>
+                <p class="small mb-0">
+                    Changing the meter status will affect token generation and validation. 
+                    Suspended and decommissioned meters cannot receive new tokens.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const currentTariffId = @Model.TariffId;
+    fetch('/Tariff/GetAll')
+        .then(res => res.json())
+        .then(data => {
+            const select = document.getElementById('tariffSelect');
+            select.innerHTML = data.map(t => 
+                `<option value="${t.id}" ${t.id === currentTariffId ? 'selected' : ''}>${t.name} (৳${t.ratePerKwh.toFixed(2)}/kWh)</option>`
+            ).join('');
+        });
+</script>
+}

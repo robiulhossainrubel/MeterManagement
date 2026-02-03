@@ -1,0 +1,113 @@
+@model MeterManagement.Web.ViewModels.MeterViewModel
+@{
+    ViewData["Title"] = "Register Meter";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-plus-circle me-3"></i>Register New Meter</h1>
+    <p class="text-muted">Add a new prepaid electricity meter to the system</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <h5 class="mb-4"><i class="bi bi-cpu me-2"></i>Meter Information</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="MeterNumber" class="form-label fw-semibold required">Meter Number</label>
+                            <input asp-for="MeterNumber" class="form-control" placeholder="e.g., 37123456789" />
+                            <span asp-validation-for="MeterNumber" class="text-danger"></span>
+                            <small class="text-muted">Unique identifier printed on the meter</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SerialNumber" class="form-label">Serial Number</label>
+                            <input asp-for="SerialNumber" class="form-control" placeholder="Hardware serial number" />
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h5 class="mb-4"><i class="bi bi-person me-2"></i>Customer Information</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                            <input asp-for="CustomerName" class="form-control" placeholder="Full name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CustomerPhone" class="form-label">Phone Number</label>
+                            <input asp-for="CustomerPhone" class="form-control" placeholder="+880 1XXX-XXXXXX" />
+                            <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Location" class="form-label">Installation Location</label>
+                        <textarea asp-for="Location" class="form-control" rows="2" placeholder="Address or location description"></textarea>
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h5 class="mb-4"><i class="bi bi-sliders me-2"></i>Configuration</h5>
+                    
+                    <div class="mb-4">
+                        <label asp-for="TariffId" class="form-label fw-semibold">Tariff Plan</label>
+                        <select asp-for="TariffId" class="form-select" id="tariffSelect">
+                            <option value="1">Loading tariffs...</option>
+                        </select>
+                        <small class="text-muted">Select the billing rate plan for this meter</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="SimulatorMasterKey" class="form-label">
+                            <i class="bi bi-key-fill me-1"></i>Simulator Master Key (Optional)
+                        </label>
+                        <input asp-for="SimulatorMasterKey" class="form-control font-monospace" 
+                               placeholder="Paste the Base64 key from Meter Simulator here" />
+                        <small class="text-muted">
+                            If you created this meter in the Simulator, paste the master key shown there.
+                            This ensures tokens from the web work on the simulator.
+                        </small>
+                    </div>
+                    
+                    <div class="d-flex gap-3 mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg me-2"></i>Register Meter
+                        </button>
+                        <a href="/Meter" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle me-2"></i>Registration Notes</h6>
+                <ul class="small text-muted ps-3 mb-0">
+                    <li class="mb-2">Meter number must be unique in the system</li>
+                    <li class="mb-2">Cryptographic keys will be automatically generated</li>
+                    <li class="mb-2">Initial balance will be set to 0 kWh</li>
+                    <li>Meter will be activated immediately after registration</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    fetch('/Tariff/GetAll')
+        .then(res => res.json())
+        .then(data => {
+            const select = document.getElementById('tariffSelect');
+            select.innerHTML = data.map(t => 
+                `<option value="${t.id}">${t.name} (৳${t.ratePerKwh.toFixed(2)}/kWh)</option>`
+            ).join('');
+        });
+</script>
+}

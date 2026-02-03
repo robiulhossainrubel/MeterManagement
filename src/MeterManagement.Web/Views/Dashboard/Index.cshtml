@@ -1,0 +1,181 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var stats = ViewBag.Statistics as MeterManagement.Core.Interfaces.MeterStatistics;
+    var logs = ViewBag.RecentLogs as IEnumerable<MeterManagement.Core.Entities.AuditLog>;
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="text-muted mb-0">Welcome to the Prepaid Electricity Management System</p>
+    </div>
+    <div>
+        <a href="/Token" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Generate Token
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon meters">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <div class="ms-3">
+                    <div class="text-muted small">Total Meters</div>
+                    <div class="h3 mb-0 fw-bold">@(stats?.TotalMeters ?? 0)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon tokens">
+                    <i class="bi bi-key-fill"></i>
+                </div>
+                <div class="ms-3">
+                    <div class="text-muted small">Today's Tokens</div>
+                    <div class="h3 mb-0 fw-bold">@(stats?.TodayTokens ?? 0)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon revenue">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <div class="ms-3">
+                    <div class="text-muted small">Today's Revenue</div>
+                    <div class="h3 mb-0 fw-bold">৳@(stats?.TodayRevenue.ToString("N2") ?? "0.00")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon balance">
+                    <i class="bi bi-lightning-charge"></i>
+                </div>
+                <div class="ms-3">
+                    <div class="text-muted small">Total Balance</div>
+                    <div class="h3 mb-0 fw-bold">@(stats?.TotalBalance.ToString("N2") ?? "0.00") kWh</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0"><i class="bi bi-lightning-fill text-warning me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body px-4">
+                <div class="d-grid gap-3">
+                    <a href="/Meter/Create" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Register New Meter
+                    </a>
+                    <a href="/Token" class="btn btn-outline-success">
+                        <i class="bi bi-key me-2"></i>Generate Credit Token
+                    </a>
+                    <a href="/Tariff" class="btn btn-outline-info">
+                        <i class="bi bi-cash-stack me-2"></i>Manage Tariffs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+                <a href="#" class="text-decoration-none small">View All</a>
+            </div>
+            <div class="card-body px-4">
+                @if (logs != null && logs.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Action</th>
+                                    <th>Entity</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var log in logs.Take(5))
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-secondary">@log.Action</span>
+                                        </td>
+                                        <td>@log.EntityType @(log.EntityId.HasValue ? $"#{log.EntityId}" : "")</td>
+                                        <td class="text-muted">@log.Timestamp.ToString("HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox display-4"></i>
+                        <p class="mt-2">No recent activity</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Meter Status Summary -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Meter Status Overview</h5>
+            </div>
+            <div class="card-body px-4">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="p-3 bg-success bg-opacity-10 rounded-3">
+                            <h2 class="text-success mb-0">@(stats?.ActiveMeters ?? 0)</h2>
+                            <small class="text-muted">Active</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-warning bg-opacity-10 rounded-3">
+                            <h2 class="text-warning mb-0">@(stats?.SuspendedMeters ?? 0)</h2>
+                            <small class="text-muted">Suspended</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-danger bg-opacity-10 rounded-3">
+                            <h2 class="text-danger mb-0">@(stats?.TamperedMeters ?? 0)</h2>
+                            <small class="text-muted">Tampered</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-secondary bg-opacity-10 rounded-3">
+                            <h2 class="text-secondary mb-0">@((stats?.TotalMeters ?? 0) - (stats?.ActiveMeters ?? 0) - (stats?.SuspendedMeters ?? 0) - (stats?.TamperedMeters ?? 0))</h2>
+                            <small class="text-muted">Other</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

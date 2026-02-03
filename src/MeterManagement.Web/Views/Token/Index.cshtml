@@ -1,0 +1,173 @@
+@model MeterManagement.Web.ViewModels.TokenVendingViewModel
+@{
+    ViewData["Title"] = "Token Vending";
+}
+
+<div class="page-header">
+    <h1><i class="bi bi-key-fill me-3"></i>Token Vending</h1>
+    <p class="text-muted">Generate prepaid electricity tokens for customers</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0">Generate New Token</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Generate" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-4">
+                        <label asp-for="MeterNumber" class="form-label fw-semibold">Meter Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-cpu"></i></span>
+                            <input asp-for="MeterNumber" class="form-control form-control-lg" placeholder="Enter meter number" id="meterNumber" />
+                            <button class="btn btn-outline-secondary" type="button" id="searchMeter">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="MeterNumber" class="text-danger"></span>
+                    </div>
+                    
+                    <div id="meterInfo" class="alert alert-info mb-4 d-none">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-person-circle fs-3 me-3"></i>
+                            <div>
+                                <div class="fw-bold" id="customerName">-</div>
+                                <small>Balance: <span id="currentBalance">0.00</span> kWh | Tariff: <span id="tariffName">-</span></small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="TokenType" class="form-label fw-semibold">Token Type</label>
+                            <select asp-for="TokenType" asp-items="Html.GetEnumSelectList<MeterManagement.Core.Enums.TokenType>()" class="form-select form-select-lg"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Amount" class="form-label fw-semibold">Amount (kWh)</label>
+                            <input asp-for="Amount" class="form-control form-control-lg" type="number" step="0.1" min="0.1" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="PaymentAmount" class="form-label">Payment Amount (৳)</label>
+                            <input asp-for="PaymentAmount" class="form-control" type="number" step="0.01" placeholder="Optional" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Reference" class="form-label">Reference</label>
+                            <input asp-for="Reference" class="form-control" placeholder="Receipt/Transaction ID" />
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-lightning-charge-fill me-2"></i>Generate Token
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        @if (Model.Success && !string.IsNullOrEmpty(Model.GeneratedToken))
+        {
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>Token Generated Successfully!</h5>
+                </div>
+                <div class="card-body text-center py-5">
+                    <p class="text-muted mb-3">Give this token to the customer:</p>
+                    <div class="token-display mb-4" id="generatedToken">
+                        @Model.GeneratedToken
+                    </div>
+                    <div class="d-flex justify-content-center gap-3">
+                        <button class="btn btn-outline-primary" onclick="copyToken()">
+                            <i class="bi bi-clipboard me-2"></i>Copy
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="printToken()">
+                            <i class="bi bi-printer me-2"></i>Print
+                        </button>
+                    </div>
+                    <div class="mt-4 text-muted small">
+                        Token ID: #@Model.TokenId
+                    </div>
+                </div>
+            </div>
+        }
+        else if (Model.Success == false && !string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle me-2"></i>Token Generation Failed</h5>
+                </div>
+                <div class="card-body text-center py-5">
+                    <p class="text-danger">@Model.Message</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card bg-light">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-key display-1 text-muted"></i>
+                    <h5 class="mt-3 text-muted">Generated tokens will appear here</h5>
+                    <p class="text-muted small">Fill in the form and click Generate Token</p>
+                </div>
+            </div>
+        }
+        
+        <div class="card mt-4">
+            <div class="card-header bg-transparent border-0">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Token Information</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><strong>Credit Token:</strong> Adds kWh to meter balance</li>
+                    <li class="mb-2"><strong>Tariff Token:</strong> Changes the rate per kWh</li>
+                    <li class="mb-2"><strong>Clear Tamper:</strong> Resets tamper flag on meter</li>
+                    <li><strong>Test Token:</strong> For system testing only</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('searchMeter').addEventListener('click', function() {
+        const meterNumber = document.getElementById('meterNumber').value;
+        if (!meterNumber) return;
+        
+        fetch('/Token/GetMeterInfo?meterNumber=' + encodeURIComponent(meterNumber))
+            .then(res => res.json())
+            .then(data => {
+                const info = document.getElementById('meterInfo');
+                if (data.found) {
+                    document.getElementById('customerName').textContent = data.customerName || 'Unknown Customer';
+                    document.getElementById('currentBalance').textContent = data.balance.toFixed(2);
+                    document.getElementById('tariffName').textContent = data.tariff || 'N/A';
+                    info.classList.remove('d-none');
+                } else {
+                    info.classList.add('d-none');
+                    alert('Meter not found!');
+                }
+            });
+    });
+    
+    function copyToken() {
+        const token = document.getElementById('generatedToken').textContent.trim();
+        navigator.clipboard.writeText(token).then(() => {
+            alert('Token copied to clipboard!');
+        });
+    }
+    
+    function printToken() {
+        window.print();
+    }
+</script>
+}

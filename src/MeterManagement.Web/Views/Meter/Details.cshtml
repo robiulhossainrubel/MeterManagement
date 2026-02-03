@@ -1,0 +1,163 @@
+@model MeterManagement.Core.Entities.Meter
+@{
+    ViewData["Title"] = $"Meter - {Model.MeterNumber}";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-cpu me-3"></i>@Model.MeterNumber</h1>
+        <p class="text-muted mb-0">Meter Details</p>
+    </div>
+    <div class="btn-group">
+        <a href="/Token?meterNumber=@Model.MeterNumber" class="btn btn-success">
+            <i class="bi bi-key me-2"></i>Generate Token
+        </a>
+        <a href="/Meter/Edit/@Model.Id" class="btn btn-primary">
+            <i class="bi bi-pencil me-2"></i>Edit
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Meter Info Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Meter Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl>
+                            <dt class="text-muted small">METER NUMBER</dt>
+                            <dd class="fs-5 fw-bold">@Model.MeterNumber</dd>
+                            
+                            <dt class="text-muted small">SERIAL NUMBER</dt>
+                            <dd>@(Model.SerialNumber ?? "N/A")</dd>
+                            
+                            <dt class="text-muted small">INSTALLED DATE</dt>
+                            <dd>@Model.InstalledDate.ToString("MMMM dd, yyyy")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl>
+                            <dt class="text-muted small">STATUS</dt>
+                            <dd>
+                                @{
+                                    var badgeClass = Model.Status switch
+                                    {
+                                        MeterManagement.Core.Enums.MeterStatus.Active => "bg-success",
+                                        MeterManagement.Core.Enums.MeterStatus.Suspended => "bg-warning",
+                                        MeterManagement.Core.Enums.MeterStatus.Tampered => "bg-danger",
+                                        _ => "bg-secondary"
+                                    };
+                                }
+                                <span class="badge @badgeClass fs-6">@Model.Status</span>
+                            </dd>
+                            
+                            <dt class="text-muted small">TOKEN COUNTER</dt>
+                            <dd>@Model.TokenCounter</dd>
+                            
+                            <dt class="text-muted small">LAST TOKEN</dt>
+                            <dd>@(Model.LastTokenDate?.ToString("MMM dd, yyyy HH:mm") ?? "Never")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Customer Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl>
+                            <dt class="text-muted small">NAME</dt>
+                            <dd class="fs-5">@(Model.CustomerName ?? "N/A")</dd>
+                            
+                            <dt class="text-muted small">PHONE</dt>
+                            <dd>@(Model.CustomerPhone ?? "N/A")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl>
+                            <dt class="text-muted small">LOCATION</dt>
+                            <dd>@(Model.Location ?? "N/A")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Balance Card -->
+        <div class="card bg-primary text-white mb-4">
+            <div class="card-body text-center py-4">
+                <div class="text-uppercase small opacity-75">Current Balance</div>
+                <div class="display-4 fw-bold">@Model.CurrentBalance.ToString("N2")</div>
+                <div class="small opacity-75">kWh</div>
+            </div>
+        </div>
+
+        <!-- Tariff Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0"><i class="bi bi-cash-stack me-2"></i>Tariff</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.CurrentTariff != null)
+                {
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@Model.CurrentTariff.Name</strong>
+                            <br><small class="text-muted">@Model.CurrentTariff.TariffClass</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="fs-4 text-success">৳@Model.CurrentTariff.RatePerKwh.ToString("N2")</span>
+                            <br><small class="text-muted">/kWh</small>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <span class="text-muted">No tariff assigned</span>
+                }
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h6 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a href="/Token?meterNumber=@Model.MeterNumber" class="btn btn-outline-success">
+                    <i class="bi bi-key me-2"></i>Generate Credit Token
+                </a>
+                <a href="/Token/History/@Model.Id" class="btn btn-outline-info">
+                    <i class="bi bi-clock-history me-2"></i>Token History
+                </a>
+                @if (Model.Status == MeterManagement.Core.Enums.MeterStatus.Active)
+                {
+                    <form asp-action="Deactivate" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Deactivate this meter?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-power me-2"></i>Deactivate Meter
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="/Meter" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Meters
+    </a>
+</div>
