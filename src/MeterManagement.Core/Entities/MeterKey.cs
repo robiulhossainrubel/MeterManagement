@@ -58,5 +58,8 @@ public class MeterKey
     /// <summary>
     /// Simulator master key (Base64) - stored for syncing with meter simulator
     /// </summary>
-    public string? SimulatorMasterKey { get; set; }
+    /// <summary>
+    /// Root key associated with this specific meter/device
+    /// </summary>
+    public string? DeviceRootKey { get; set; }
 }

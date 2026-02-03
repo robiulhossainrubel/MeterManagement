@@ -31,7 +31,7 @@ public class MeterRegistrationService : IMeterService
         _auditRepo = auditRepo;
     }
 
-    public async Task<Meter> RegisterMeterAsync(Meter meter, string? simulatorMasterKey = null)
+    public async Task<Meter> RegisterMeterAsync(Meter meter, string? deviceRootKey = null)
     {
         // Validate meter number doesn't exist
         if (await _meterRepo.ExistsAsync(meter.MeterNumber))
@@ -58,8 +58,8 @@ public class MeterRegistrationService : IMeterService
         // Create meter
         var createdMeter = await _meterRepo.CreateAsync(meter);
 
-        // Generate cryptographic keys (using simulator master key if provided)
-        await _keyService.GenerateKeysForMeterAsync(createdMeter.Id, createdMeter.MeterNumber, simulatorMasterKey);
+        // Generate cryptographic keys (using device root key if provided)
+        await _keyService.GenerateKeysForMeterAsync(createdMeter.Id, createdMeter.MeterNumber, deviceRootKey);
 
         // Audit log
         await _auditRepo.CreateAsync(new AuditLog

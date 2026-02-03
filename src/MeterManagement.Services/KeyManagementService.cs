@@ -35,16 +35,16 @@ public class KeyManagementService : IKeyManagementService
         }
     }
 
-    public async Task<MeterKeyPair> GenerateKeysForMeterAsync(int meterId, string meterNumber, string? simulatorMasterKey = null)
+    public async Task<MeterKeyPair> GenerateKeysForMeterAsync(int meterId, string meterNumber, string? deviceRootKey = null)
     {
-        // Use simulator's master key if provided, otherwise use global master key
+        // Use device specific root key if provided, otherwise use global master key
         byte[] keySource;
-        string? storedSimulatorKey = null;
+        string? storedDeviceKey = null;
 
-        if (!string.IsNullOrEmpty(simulatorMasterKey))
+        if (!string.IsNullOrEmpty(deviceRootKey))
         {
-            keySource = Convert.FromBase64String(simulatorMasterKey);
-            storedSimulatorKey = simulatorMasterKey; // Store for later retrieval
+            keySource = Convert.FromBase64String(deviceRootKey);
+            storedDeviceKey = deviceRootKey; // Store for later retrieval
         }
         else
         {
@@ -68,7 +68,7 @@ public class KeyManagementService : IKeyManagementService
             MeterIdHash = meterIdHash,
             KeyVersion = 1,
             IsActive = true,
-            SimulatorMasterKey = storedSimulatorKey
+            DeviceRootKey = storedDeviceKey
         };
 
         await _keyRepo.CreateAsync(meterKey);
@@ -92,12 +92,12 @@ public class KeyManagementService : IKeyManagementService
         byte[] hmacKey;
         byte[] meterIdHash;
 
-        // If simulator master key is stored, derive keys from it
-        // This ensures tokens generated here will work on the simulator
-        if (!string.IsNullOrEmpty(meterKey.SimulatorMasterKey) && meterKey.Meter != null)
+        // If device root key is stored, derive keys from it
+        // This ensures tokens generated here will work on the device
+        if (!string.IsNullOrEmpty(meterKey.DeviceRootKey) && meterKey.Meter != null)
         {
-            var simulatorKey = Convert.FromBase64String(meterKey.SimulatorMasterKey);
-            (aesKey, hmacKey) = KeyDerivation.DeriveKeysForMeter(simulatorKey, meterKey.Meter.MeterNumber);
+            var deviceKey = Convert.FromBase64String(meterKey.DeviceRootKey);
+            (aesKey, hmacKey) = KeyDerivation.DeriveKeysForMeter(deviceKey, meterKey.Meter.MeterNumber);
             meterIdHash = KeyDerivation.ComputeMeterIdHash(meterKey.Meter.MeterNumber);
         }
         else

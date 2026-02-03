@@ -152,6 +152,9 @@ namespace MeterManagement.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DeviceRootKey")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<byte[]>("EncryptedAesKey")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -178,9 +181,6 @@ namespace MeterManagement.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("varbinary(32)");
-
-                    b.Property<string>("SimulatorMasterKey")
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

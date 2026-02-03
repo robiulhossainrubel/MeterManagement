@@ -12,8 +12,8 @@ public interface IMeterService
     /// Register a new meter in the system
     /// </summary>
     /// <param name="meter">The meter to register</param>
-    /// <param name="simulatorMasterKey">Optional Base64 master key from simulator</param>
-    Task<Meter> RegisterMeterAsync(Meter meter, string? simulatorMasterKey = null);
+    /// <param name="deviceRootKey">Optional Base64 root key from device</param>
+    Task<Meter> RegisterMeterAsync(Meter meter, string? deviceRootKey = null);
 
     /// <summary>
     /// Get meter by ID

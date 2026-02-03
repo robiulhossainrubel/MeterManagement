@@ -30,9 +30,9 @@ public class MeterViewModel
 
     public MeterStatus Status { get; set; }
 
-    [Display(Name = "Simulator Master Key")]
+    [Display(Name = "Device Root Key")]
     [StringLength(100, ErrorMessage = "Invalid key format")]
-    public string? SimulatorMasterKey { get; set; }
+    public string? DeviceRootKey { get; set; }
 }
 
 public class TokenVendingViewModel

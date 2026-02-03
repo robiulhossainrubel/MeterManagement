@@ -61,7 +61,7 @@ public class MeterController : Controller
                 CurrentTariffId = model.TariffId
             };
 
-            await _meterService.RegisterMeterAsync(meter, model.SimulatorMasterKey);
+            await _meterService.RegisterMeterAsync(meter, model.DeviceRootKey);
             TempData["Success"] = $"Meter {meter.MeterNumber} registered successfully!";
             return RedirectToAction(nameof(Index));
         }

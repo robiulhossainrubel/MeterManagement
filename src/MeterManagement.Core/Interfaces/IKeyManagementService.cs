@@ -12,8 +12,8 @@ public interface IKeyManagementService
     /// </summary>
     /// <param name="meterId">Meter database ID</param>
     /// <param name="meterNumber">Meter number</param>
-    /// <param name="simulatorMasterKey">Optional Base64 master key from simulator</param>
-    Task<MeterKeyPair> GenerateKeysForMeterAsync(int meterId, string meterNumber, string? simulatorMasterKey = null);
+    /// <param name="deviceRootKey">Optional Base64 root key from device</param>
+    Task<MeterKeyPair> GenerateKeysForMeterAsync(int meterId, string meterNumber, string? deviceRootKey = null);
 
     /// <summary>
     /// Get decrypted keys for a meter
