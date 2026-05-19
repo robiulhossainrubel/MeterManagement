@@ -49,11 +49,26 @@ public interface IMeterService
     /// Get meter statistics
     /// </summary>
     Task<MeterStatistics> GetStatisticsAsync();
+    /// <summary>
+    /// Provision a new meter with auto-generated identity and keys
+    /// </summary>
+    Task<MeterProvisioningResult> ProvisionNewMeterAsync(MeterProvisioningRequest request);
 }
 
-/// <summary>
-/// Filter options for meter listing
-/// </summary>
+public class MeterProvisioningRequest
+{
+    public string CustomerName { get; set; } = string.Empty;
+    public string CustomerPhone { get; set; } = string.Empty;
+    public string Location { get; set; } = string.Empty;
+    public int TariffId { get; set; }
+}
+
+public class MeterProvisioningResult
+{
+    public Meter Meter { get; set; } = null!;
+    public string DeviceRootKey { get; set; } = string.Empty;
+    public string InitialToken { get; set; } = string.Empty;
+}
 public class MeterFilterOptions
 {
     public string? SearchTerm { get; set; }

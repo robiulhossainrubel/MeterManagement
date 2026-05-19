@@ -1,0 +1,114 @@
+@model MeterManagement.Web.ViewModels.ProvisioningReceiptViewModel
+@{
+    ViewData["Title"] = "Provisioning Receipt";
+}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-5 text-success"><i class="bi bi-check-circle-fill me-2"></i>Device Provisioned</h1>
+        <p class="lead">The meter has been successfully registered and keys generated.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-success">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Manufacturing Receipt</h5>
+                    <span class="badge bg-white text-success">@Model.ManufactureDate.ToLocalTime()</span>
+                </div>
+                <div class="card-body p-5">
+                    
+                    <!-- Identity Section -->
+                    <div class="text-center mb-5 border-bottom pb-4">
+                        <h6 class="text-uppercase text-muted letter-spacing-2">Meter Number</h6>
+                        <h2 class="display-3 fw-bold font-monospace text-primary mb-3">@Model.MeterNumber</h2>
+                        
+                        <div class="d-inline-block bg-light px-3 py-1 rounded">
+                            <span class="text-muted small">Serial Number:</span>
+                            <span class="font-monospace fw-bold">@Model.SerialNumber</span>
+                        </div>
+                    </div>
+
+                    <!-- Security Section -->
+                    <div class="mb-5">
+                        <div class="alert alert-warning d-flex align-items-center" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                            <div>
+                                <strong>Generic Warning:</strong> secure storage required.
+                                <div class="small">The Device Root Key below is shown ONLY ONCE. Program it into the device immediately.</div>
+                            </div>
+                        </div>
+
+                        <label class="form-label text-muted text-uppercase fw-bold small">Device Root Key (Base64)</label>
+                        <div class="input-group input-group-lg">
+                            <input type="text" class="form-control font-monospace bg-white" value="@Model.DeviceRootKey" readonly id="rootKeyInput" />
+                            <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard()">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                        </div>
+                        <div class="form-text mt-2 text-danger">
+                            <i class="bi bi-lock-fill"></i> Flash this key to the physical meter's persistent storage.
+                        </div>
+                    </div>
+
+                    <!-- Customer Info -->
+                    <div class="row g-3 bg-light p-3 rounded mb-4">
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Customer</small>
+                            <strong>@Model.CustomerName</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Status</small>
+                            <span class="badge bg-success">Active / Ready</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center print-hide">
+                        <a href="/Meter/Details/@Model.MeterNumber" class="btn btn-primary px-4">
+                            <i class="bi bi-card-list me-2"></i>View Meter Details
+                        </a>
+                        <a href="/Meter/Manufacture" class="btn btn-outline-dark px-4">
+                            <i class="bi bi-plus-circle me-2"></i>Provision Next
+                        </a>
+                        <button onclick="window.print()" class="btn btn-link text-muted">
+                            <i class="bi bi-printer me-1"></i> Print Receipt
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard() {
+        var copyText = document.getElementById("rootKeyInput");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(copyText.value);
+        
+        // Visual feedback
+        var btn = document.querySelector('button[onclick="copyToClipboard()"]');
+        var originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check"></i> Copied!';
+        btn.classList.remove('btn-outline-primary');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHtml;
+            btn.classList.add('btn-outline-primary');
+            btn.classList.remove('btn-success');
+        }, 2000);
+    }
+</script>
+
+<style>
+    @@media print {
+        .print-hide { display: none !important; }
+        .page-header, header, footer { display: none !important; }
+        body { background: white; }
+        .card { border: none !important; box-shadow: none !important; }
+    }
+</style>

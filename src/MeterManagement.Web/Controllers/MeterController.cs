@@ -146,4 +146,65 @@ public class MeterController : Controller
         TempData["Success"] = "Meter deactivated successfully!";
         return RedirectToAction(nameof(Index));
     }
+
+    public IActionResult Manufacture()
+    {
+        return View(new MeterManufacturingViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Manufacture(MeterManufacturingViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            var result = await _meterService.ProvisionNewMeterAsync(new MeterProvisioningRequest
+            {
+                CustomerName = model.CustomerName ?? "",
+                CustomerPhone = model.CustomerPhone ?? "",
+                Location = model.Location ?? "",
+                TariffId = model.TariffId
+            });
+
+            // Map to ViewModel for Receipt
+            var receiptModel = new ProvisioningReceiptViewModel
+            {
+                MeterNumber = result.Meter.MeterNumber,
+                SerialNumber = result.Meter.SerialNumber,
+                DeviceRootKey = result.DeviceRootKey,
+                CustomerName = result.Meter.CustomerName,
+                ManufactureDate = result.Meter.InstalledDate,
+                InitialToken = result.InitialToken
+            };
+
+            // Pass ViewModel to Receipt view via TempData
+            TempData["ProvisioningResult"] = System.Text.Json.JsonSerializer.Serialize(receiptModel);
+            
+            return RedirectToAction(nameof(ProvisioningReceipt));
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return View(model);
+        }
+    }
+
+    public IActionResult ProvisioningReceipt()
+    {
+        if (TempData["ProvisioningResult"] is string json)
+        {
+            var viewModel = System.Text.Json.JsonSerializer.Deserialize<ProvisioningReceiptViewModel>(json);
+            if (viewModel != null)
+            {
+                return View(viewModel);
+            }
+        }
+        
+        return RedirectToAction(nameof(Index));
+    }
 }

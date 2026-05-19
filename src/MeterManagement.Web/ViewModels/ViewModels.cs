@@ -70,3 +70,30 @@ public class DashboardViewModel
     public decimal TodayRevenue { get; set; }
     public decimal TotalBalance { get; set; }
 }
+
+public class MeterManufacturingViewModel
+{
+    [Required(ErrorMessage = "Customer Name is required")]
+    [Display(Name = "Customer Name")]
+    public string? CustomerName { get; set; }
+
+    [Phone(ErrorMessage = "Invalid phone number")]
+    [Display(Name = "Customer Phone")]
+    public string? CustomerPhone { get; set; }
+
+    [Display(Name = "Location")]
+    public string? Location { get; set; }
+
+    [Display(Name = "Tariff Plan")]
+    public int TariffId { get; set; }
+}
+
+public class ProvisioningReceiptViewModel
+{
+    public string MeterNumber { get; set; } = string.Empty;
+    public string SerialNumber { get; set; } = string.Empty;
+    public string DeviceRootKey { get; set; } = string.Empty;
+    public string CustomerName { get; set; } = string.Empty;
+    public DateTime ManufactureDate { get; set; }
+    public string InitialToken { get; set; } = string.Empty;
+}

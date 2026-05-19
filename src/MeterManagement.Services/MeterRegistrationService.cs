@@ -156,4 +156,53 @@ public class MeterRegistrationService : IMeterService
             TodayRevenue = todayRevenue
         };
     }
+
+    public async Task<MeterProvisioningResult> ProvisionNewMeterAsync(MeterProvisioningRequest request)
+    {
+        // 1. Generate Unique Meter Number
+        // Format: 10 + 9 random digits (11 digits total)
+        string meterNumber;
+        int attempts = 0;
+        do
+        {
+            if (attempts++ > 10) throw new InvalidOperationException("Failed to generate unique meter number");
+            var randomPart = Random.Shared.NextInt64(100000000, 999999999);
+            meterNumber = $"10{randomPart}";
+        } while (await _meterRepo.ExistsAsync(meterNumber));
+
+        // 2. Generate Serial Number
+        // Format: SN-MMYY-XXXX (Hex)
+        var serialNumber = $"SN-{DateTime.UtcNow:MMyy}-{Random.Shared.Next(0, 0xFFFF):X4}";
+
+        // 3. Generate Device Root Key
+        // 32 bytes (256 bits)
+        var rootKeyBytes = MeterManagement.Crypto.KeyDerivation.GenerateRandomKey(32);
+        var rootKeyBase64 = Convert.ToBase64String(rootKeyBytes);
+
+        // 4. Create Meter Entity
+        var meter = new Meter
+        {
+            MeterNumber = meterNumber,
+            SerialNumber = serialNumber,
+            CustomerName = request.CustomerName,
+            CustomerPhone = request.CustomerPhone,
+            Location = request.Location,
+            CurrentTariffId = request.TariffId,
+            Status = MeterStatus.Active,
+            InstalledDate = DateTime.UtcNow,
+            TokenCounter = 0,
+            CurrentBalance = 0
+        };
+
+        // 5. Register Meter (encrypts and stores key)
+        var registeredMeter = await RegisterMeterAsync(meter, rootKeyBase64);
+
+        // 6. Return Result (Provisioning success)
+        return new MeterProvisioningResult
+        {
+            Meter = registeredMeter,
+            DeviceRootKey = rootKeyBase64,
+            InitialToken = "" // Optional: Could generate a credit token here if needed
+        };
+    }
 }
